@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta id="viewport-meta" name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teloria Voice & Magnus Billing</title>
+    <style>
+        /* ================= বেসিক স্টাইল ================= */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Tahoma, Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(to bottom, #dbe9f4, #8ebfdf);
+            overflow: hidden; 
+        }
+
+        /* ================= লগইন পেজ ================= */
+        #login-page { display: flex; flex-direction: column; height: 100%; }
+        .top-bar { background-color: #3b9cdc; color: white; text-align: center; font-size: 10px; padding: 5px 0; font-weight: bold; }
+        .main-container { display: flex; flex-direction: column; align-items: center; flex-grow: 1; padding-top: 50px; }
+        .logo-text { font-size: 40px; color: #ff4d4d; font-weight: 900; margin: 0; text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; letter-spacing: 1px; }
+        .telegram-handle { font-size: 28px; color: #555; font-weight: bold; display: flex; align-items: center; justify-content: center; margin-top: 10px; margin-bottom: 40px; }
+        .telegram-icon { color: #2CA5E0; font-size: 30px; margin-right: 5px; }
+        .login-box { background-color: white; width: 300px; padding: 25px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .login-box p { margin: 0 0 15px 0; font-size: 12px; color: #555; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 3px; box-sizing: border-box; font-size: 14px; }
+        .login-btn { width: 100%; background-color: #3b9cdc; color: white; border: none; padding: 10px; font-size: 14px; font-weight: bold; border-radius: 3px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+        .login-btn:hover { background-color: #2a8bc8; }
+        .footer-links { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; font-size: 11px; }
+        .footer-links a { color: #555; text-decoration: none; }
+        .lang-btn { background-color: #3b9cdc; color: white; border: none; padding: 2px 5px; border-radius: 3px; font-size: 10px; cursor: pointer; }
+
+        /* ================= ড্যাশবোর্ড ================= */
+        #dashboard-page { display: none; height: 100vh; flex-direction: column; background-color: #f4f4f4; min-width: 1200px; }
+        .dash-header { background-color: white; display: flex; justify-content: space-between; align-items: center; padding: 5px 20px; border-bottom: 2px solid #2980b9; height: 40px; }
+        .dash-logo { font-size: 24px; font-weight: 900; font-style: italic; }
+        .dash-logo .magnus { color: #2980b9; }
+        .dash-logo .billing { color: #e67e22; }
+        .dash-top-right { display: flex; align-items: center; font-size: 12px; color: #555; }
+        .balance { background-color: #f1f1f1; padding: 5px 10px; border-radius: 3px; margin-right: 15px; border: 1px solid #ccc; }
+        .user-profile { display: flex; flex-direction: column; align-items: center; border-left: 1px solid #ddd; padding-left: 15px; }
+        .dash-body { display: flex; flex-grow: 1; height: calc(100vh - 52px); }
+
+        /* সাইডবার */
+        .sidebar { width: 220px; background-color: #f9f9f9; border-right: 1px solid #ccc; display: flex; flex-direction: column; }
+        .menu-title { background-color: #2CA5E0; color: white; padding: 6px 10px; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; }
+        .menu-item-header { background-color: #e9e9e9; padding: 6px 10px; border-bottom: 1px solid #ddd; font-weight: bold; font-size: 12px; display: flex; justify-content: space-between; cursor: pointer; }
+        .sub-menu { list-style: none; padding: 0; margin: 0; font-size: 12px; }
+        .sub-menu li { padding: 6px 10px 6px 30px; border-bottom: 1px solid #eee; cursor: pointer; display: flex; align-items: center; }
+        .sub-menu li:hover { background-color: #d1e8ff; }
+        .sub-menu li::before { content: "💻 "; font-size: 10px; margin-right: 5px; opacity: 0.6; }
+        .sub-menu li.active { font-weight: bold; background-color: #d1e8ff; }
+
+        /* মেইন কন্টেন্ট */
+        .content-area { flex-grow: 1; background-color: #2CA5E0; display: flex; flex-direction: column; }
+        .tabs-bar { display: flex; padding-top: 5px; padding-left: 5px; background-color: #2CA5E0; }
+        .tab { background-color: #e9e9e9; color: #555; padding: 5px 15px; font-size: 12px; border-radius: 4px 4px 0 0; margin-right: 2px; cursor: pointer; border: 1px solid #ccc; border-bottom: none; display: flex; align-items: center; }
+        .tab.active { background-color: white; color: #2980b9; font-weight: bold; }
+        .tab-close { margin-left: 8px; font-size: 10px; color: #888; }
+        .tab-close:hover { color: red; }
+        .inner-content { background-color: white; flex-grow: 1; margin: 0 5px 5px 5px; border: 1px solid #ccc; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* ============ Buy Credit Page ============ */
+        .content-header-blue { background-color: #2980b9; color: white; padding: 6px 15px; font-size: 12px; font-weight: bold; }
+        .form-area { padding: 30px; font-size: 12px; }
+        .form-group-buy { display: flex; align-items: center; margin-bottom: 15px; }
+        .form-group-buy label { width: 150px; text-align: right; margin-right: 15px; color: #555; }
+        .form-input-buy { width: 300px; padding: 4px; border: 1px solid #ccc; border-left: 2px solid #e74c3c; }
+        .next-btn { background-color: #f1f1f1; border: 1px solid #ccc; padding: 4px 15px; font-size: 12px; cursor: pointer; margin-left: 165px; }
+
+        /* ============ SIP Users Layout (Split View) ============ */
+        #view-sip-users { display: none; height: 100%; flex-direction: row; }
+        #sip-left-pane { flex: 1; display: flex; flex-direction: column; transition: flex 0.3s; }
+        #sip-right-pane { display: none; width: 60%; border-left: 4px solid #3b9cdc; background-color: #f9f9f9; flex-direction: column; }
+
+        /* Left Pane Elements */
+        .toolbar { background: linear-gradient(to bottom, #f9f9f9, #e0e0e0); padding: 5px; display: flex; align-items: center; border-bottom: 1px solid #ccc; font-size: 11px; }
+        .search-box { display: flex; align-items: center; background: white; border: 1px solid #ccc; padding: 2px; margin-right: 15px; }
+        .search-box input { border: none; outline: none; width: 120px; font-size: 11px; padding-left: 5px; }
+        .tool-btn { background: linear-gradient(to bottom, #fff, #e4e4e4); border: 1px solid #ccc; padding: 4px 8px; margin-right: 5px; cursor: pointer; font-size: 11px; border-radius: 2px; }
+        
+        .data-table { width: 100%; border-collapse: collapse; font-size: 11px; cursor: pointer; }
+        .data-table th { background: linear-gradient(to bottom, #fdfdfd, #e5e5e5); border-bottom: 1px solid #ccc; border-right: 1px solid #ccc; padding: 6px; text-align: left; }
+        .data-table td { border-bottom: 1px solid #eee; border-right: 1px dotted #ccc; padding: 6px; color: #333; }
+        .data-table tr:hover { background-color: #eaf4fd; }
+        .data-table tr.selected { background-color: #d1e8ff; } /* Selected row style */
+        .status-icon { background-color: #e67e22; color: white; font-size: 8px; padding: 2px; border-radius: 2px; margin-right: 4px;}
+
+        .pagination-footer { background: linear-gradient(to bottom, #f9f9f9, #e0e0e0); border-top: 1px solid #ccc; padding: 5px 10px; display: flex; justify-content: space-between; font-size: 11px; margin-top: auto; }
+
+        /* Right Pane Elements (Form) */
+        .edit-tabs-header { display: flex; background-color: #3b9cdc; border-bottom: 1px solid #2980b9; }
+        .edit-tab { padding: 8px 15px; font-size: 11px; font-weight: bold; color: white; cursor: pointer; }
+        .edit-tab.active { background-color: #e9e9e9; color: #3b9cdc; border-top-left-radius: 3px; border-top-right-radius: 3px; }
+        
+        .edit-form-body { padding: 20px; flex-grow: 1; background-color: white; font-size: 12px; }
+        .edit-row { display: flex; align-items: center; margin-bottom: 8px; }
+        .edit-row label { width: 150px; text-align: right; padding-right: 10px; color: #444; }
+        .edit-row input[type="text"], .edit-row select { width: 250px; padding: 4px; border: 1px solid #ccc; border-radius: 2px; font-size: 12px; }
+        
+        .username-input-group { display: flex; align-items: center; width: 250px; border: 1px solid #ccc; background: white; }
+        .username-input-group input { border: none !important; width: 100% !important; margin: 0 !important; outline: none; }
+        .clear-icon { color: #aaa; cursor: pointer; padding: 0 5px; font-size: 10px; }
+        .btn-search { background-color: #3b9cdc; color: white; border: none; padding: 4px 10px; font-size: 11px; cursor: pointer; border-left: 1px solid #2980b9; }
+
+        .edit-footer { display: flex; justify-content: flex-end; padding: 10px 20px; background-color: #f1f1f1; border-top: 1px solid #ccc; }
+        .btn-action { background: linear-gradient(to bottom, #fff, #e4e4e4); border: 1px solid #bbb; padding: 5px 15px; font-size: 12px; cursor: pointer; border-radius: 3px; margin-left: 5px; display: flex; align-items: center; }
+        .btn-action:hover { background: #e9e9e9; }
+
+        /* ============ Success Notification (Toast) ============ */
+        #success-toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #27ae60; /* সবুজ রঙ */
+            color: white;
+            padding: 12px 25px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 9999;
+            animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- লগইন পেজ -->
+    <div id="login-page">
+        <div class="top-bar">Teloria Voice | Your Trusted Partner</div>
+        <div class="main-container">
+            <div><h1 class="logo-text">Teloria Voice</h1><div class="telegram-handle"><span class="telegram-icon">✈️</span> @teloriavoice</div></div>
+            <div class="login-box">
+                <p>Sign into your account</p>
+                <form id="loginForm">
+                    <input type="text" id="username" placeholder="Username or email" required>
+                    <input type="password" id="password" placeholder="Password" required>
+                    <button type="submit" class="login-btn">Login ❯</button>
+                </form>
+                <div class="footer-links"><button class="lang-btn">🇺🇸 ▾</button><a href="#">Forgot your password?</a></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ড্যাশবোর্ড -->
+    <div id="dashboard-page">
+        <div class="dash-header">
+            <div class="dash-logo"><span class="magnus">MAGNUS</span><span class="billing">BILLING</span></div>
+            <div class="dash-top-right">
+                <div class="balance">💵 USD   100.88</div><div style="margin-right: 15px;">🇺🇸 ▾</div>
+                <div class="user-profile"><span style="font-size: 16px;">👤</span><span id="display-user">Monir12</span> ▾</div>
+            </div>
+        </div>
+
+        <div class="dash-body">
+            <!-- সাইডবার -->
+            <div class="sidebar">
+                <div class="menu-title">Menu <span>❮</span></div>
+                <div class="menu-item-header">➡ Clients <span>➖</span></div>
+                <ul class="sub-menu">
+                    <li>Users</li>
+                    <li id="menu-sip-users">SIP Users</li>
+                    <li>Calls Online</li>
+                    <li>CallerID</li>
+                    <li>ATA Linksys</li>
+                    <li id="menu-buy-credit" class="active">Buy Credit</li>
+                </ul>
+                <div class="menu-item-header" style="margin-top: auto; color: #777;">➡ Billing <span>➕</span></div>
+            </div>
+
+            <div class="content-area">
+                <div class="tabs-bar" id="tabs-container">
+                    <div class="tab">🏠 Home</div>
+                </div>
+
+                <div class="inner-content">
+                    
+                    <!-- View 1: Buy Credit -->
+                    <div id="view-buy-credit" style="display: block; height: 100%;">
+                        <div class="content-header-blue">Buy credit</div>
+                        <div class="form-area">
+                            <div class="form-group-buy"><label>Amount:</label><input type="text" class="form-input-buy" value="USD 0,0000"></div>
+                            <div class="form-group-buy"><label>Payment methods:</label><select class="form-input-buy"><option></option></select></div>
+                            <button class="next-btn">💾 Next</button>
+                        </div>
+                    </div>
+
+                    <!-- View 2: SIP Users (Split Layout) -->
+                    <div id="view-sip-users">
+                        
+                        <!-- Left Pane (Table) -->
+                        <div id="sip-left-pane">
+                            <div class="toolbar">
+                                <div class="search-box"><input type="text" placeholder="Search name"><button>🔍</button></div>
+                                <button class="tool-btn">📄 Export CSV</button>
+                                <div style="flex-grow: 1;"></div>
+                                <button class="tool-btn">🖨️ Print ▾</button>
+                                <button class="tool-btn">Filter Clear filters</button>
+                            </div>
+
+                            <table class="data-table">
+                                <thead>
+                                    <tr><th style="width: 20px;"><input type="checkbox" checked></th><th>Status</th><th>Username</th><th>SIP user</th><th>Host</th><th>Codec</th></tr>
+                                </thead>
+                                <tbody>
+                                    <!-- এই রো তে ক্লিক করলে ডানদিকের প্যানেল ওপেন হবে -->
+                                    <tr id="row-monir24">
+                                        <td><input type="checkbox" checked></td>
+                                        <td><span class="status-icon">☁</span> UNREAC...</td>
+                                        <td>Monir24</td>
+                                        <td>Monir24</td>
+                                        <td>dynamic</td>
+                                        <td>g72...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="pagination-footer">
+                                <div><span>«</span> <span>‹</span> Page <input type="text" value="1" style="width:20px; font-size:10px;"> of 1 <span>›</span> <span>»</span></div>
+                                <div>Displaying 1 - 1 of 1</div>
+                            </div>
+                        </div>
+
+                        <!-- Right Pane (Edit Form) - ডিফল্ট হাইড করা আছে -->
+                        <div id="sip-right-pane">
+                            <div class="edit-tabs-header">
+                                <div class="edit-tab active">General</div>
+                                <div class="edit-tab">Forward</div>
+                                <div class="edit-tab">VoiceMail</div>
+                                <div class="edit-tab">Asterisk extra config</div>
+                            </div>
+                            
+                            <div class="edit-form-body">
+                                <div class="edit-row">
+                                    <label>Username:</label>
+                                    <div class="username-input-group">
+                                        <input type="text" value="Monir24">
+                                        <span class="clear-icon">✖</span>
+                                        <button class="btn-search">🗄️ Search</button>
+                                    </div>
+                                </div>
+                                <div class="edit-row"><label>SIP user:</label><input type="text" value="Monir24"></div>
+                                <div class="edit-row"><label>SIP password:</label><input type="text" value="009988"></div>
+                                
+                                <!-- CallerID ফাঁকা রাখা হয়েছে -->
+                                <div class="edit-row"><label>CallerID:</label><input type="text" value=""></div>
+                                
+                                <div class="edit-row"><label>Alias:</label><input type="text" value=""></div>
+                                <div class="edit-row"><label>Group:</label><input type="text" value=""></div>
+                                <div class="edit-row">
+                                    <label>Videosupport:</label>
+                                    <select><option>No</option><option>Yes</option></select>
+                                </div>
+                            </div>
+
+                            <div class="edit-footer">
+                                <button class="btn-action" id="btn-save">💾 Save</button>
+                                <button class="btn-action" id="btn-cancel">✖ Cancel</button>
+                            </div>
+                        </div>
+
+                    </div> <!-- End of view-sip-users -->
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- সবুজ সাকসেস মেসেজ -->
+    <div id="success-toast">✓ Successfully Saved!</div>
+
+    <!-- ================= জাভাস্ক্রিপ্ট ================= -->
+    <script>
+        // --- লগইন সিস্টেম ---
+        document.getElementById('loginForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            let user = document.getElementById('username').value;
+            let pass = document.getElementById('password').value;
+
+            if (user === "Monir12" && pass === "009988") {
+                document.getElementById('login-page').style.display = 'none';
+                document.body.style.background = '#ffffff';
+                document.getElementById('dashboard-page').style.display = 'flex';
+                document.getElementById('viewport-meta').setAttribute('content', 'width=1200');
+                updateTabs("Buy credit");
+            } else {
+                alert("ভুল ইউজারনেম বা পাসওয়ার্ড!");
+            }
+        });
+
+        // --- মেনু ন্যাভিগেশন ---
+        const menuBuyCredit = document.getElementById('menu-buy-credit');
+        const menuSipUsers = document.getElementById('menu-sip-users');
+        const viewBuyCredit = document.getElementById('view-buy-credit');
+        const viewSipUsers = document.getElementById('view-sip-users');
+
+        menuSipUsers.addEventListener('click', function() {
+            menuBuyCredit.classList.remove('active'); menuSipUsers.classList.add('active');
+            viewBuyCredit.style.display = 'none'; viewSipUsers.style.display = 'flex';
+            updateTabs("💻 SIP Users");
+        });
+
+        menuBuyCredit.addEventListener('click', function() {
+            menuSipUsers.classList.remove('active'); menuBuyCredit.classList.add('active');
+            viewSipUsers.style.display = 'none'; viewBuyCredit.style.display = 'block';
+            updateTabs("Buy credit");
+        });
+
+        function updateTabs(tabName) {
+            document.getElementById('tabs-container').innerHTML = `<div class="tab">🏠 Home</div><div class="tab active">${tabName} <span class="tab-close">×</span></div>`;
+        }
+
+        // --- Split Screen (Monir24 এ ক্লিক করার পর) ---
+        const sipRow = document.getElementById('row-monir24');
+        const leftPane = document.getElementById('sip-left-pane');
+        const rightPane = document.getElementById('sip-right-pane');
+        
+        // লাইনে ক্লিক করলে ডান প্যানেল ওপেন হবে
+        sipRow.addEventListener('click', function() {
+            sipRow.classList.add('selected'); // নীল ব্যাকগ্রাউন্ড
+            leftPane.style.flex = '0 0 35%'; // বাম পাশ ছোট হবে
+            rightPane.style.display = 'flex'; // ডান পাশ ওপেন হবে
+        });
+
+        // --- Cancel বাটন ---
+        document.getElementById('btn-cancel').addEventListener('click', function() {
+            sipRow.classList.remove('selected');
+            rightPane.style.display = 'none'; // ডান পাশ বন্ধ হবে
+            leftPane.style.flex = '1'; // বাম পাশ আবার বড় হয়ে যাবে
+        });
+
+        // --- Save বাটন এবং সাকসেস মেসেজ ---
+        document.getElementById('btn-save').addEventListener('click', function() {
+            const toast = document.getElementById('success-toast');
+            toast.style.display = 'block'; // মেসেজ দেখাবে
+            
+            // ৩ সেকেন্ড পর মেসেজ অটোমেটিক চলে যাবে
+            setTimeout(function() {
+                toast.style.display = 'none';
+            }, 3000);
+        });
+    </script>
+
+</body>
+</html>ো
